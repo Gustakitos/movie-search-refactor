@@ -1,14 +1,34 @@
 import { Button } from "./ui/button";
 
 const ChevronLeft = ({ className }: { className?: string }) => (
-  <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+  <svg
+    className={className}
+    fill="none"
+    stroke="currentColor"
+    viewBox="0 0 24 24"
+  >
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth={2}
+      d="M15 19l-7-7 7-7"
+    />
   </svg>
 );
 
 const ChevronRight = ({ className }: { className?: string }) => (
-  <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+  <svg
+    className={className}
+    fill="none"
+    stroke="currentColor"
+    viewBox="0 0 24 24"
+  >
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth={2}
+      d="M9 5l7 7-7 7"
+    />
   </svg>
 );
 
@@ -18,22 +38,31 @@ interface PaginationProps {
   onPageChange: (page: number) => void;
 }
 
-const Pagination = ({ currentPage, totalPages, onPageChange }: PaginationProps) => {
+const Pagination = ({
+  currentPage,
+  totalPages,
+  onPageChange,
+}: PaginationProps) => {
   const maxVisiblePages = 5;
-  const halfVisible = Math.floor(maxVisiblePages / 2);
 
-  let startPage = Math.max(1, currentPage - halfVisible);
-  const endPage = Math.min(totalPages, startPage + maxVisiblePages - 1);
+  const getPageNumbers = () => {
+    const pages = [];
+    let start = Math.max(1, currentPage - Math.floor(maxVisiblePages / 2));
+    const end = Math.min(totalPages, start + maxVisiblePages - 1);
 
-  // BUG: Complex logic, could be simplified
-  if (endPage - startPage + 1 < maxVisiblePages) {
-    startPage = Math.max(1, endPage - maxVisiblePages + 1);
-  }
+    if (end - start + 1 < maxVisiblePages) {
+      start = Math.max(1, end - maxVisiblePages + 1);
+    }
 
-  const pages = Array.from(
-    { length: endPage - startPage + 1 },
-    (_, i) => startPage + i
-  );
+    for (let i = start; i <= end; i++) {
+      pages.push(i);
+    }
+    return pages;
+  };
+
+  const pages = getPageNumbers();
+  const showStart = pages[0] > 1;
+  const showEnd = pages[pages.length - 1] < totalPages;
 
   return (
     <div className="flex items-center justify-center gap-2 mt-8">
@@ -46,16 +75,12 @@ const Pagination = ({ currentPage, totalPages, onPageChange }: PaginationProps) 
         <ChevronLeft className="h-4 w-4" />
       </Button>
 
-      {/* BUG: Complex conditional rendering */}
-      {startPage > 1 && (
+      {showStart && (
         <>
-          <Button
-            variant="secondary"
-            onClick={() => onPageChange(1)}
-          >
+          <Button variant="secondary" onClick={() => onPageChange(1)}>
             1
           </Button>
-          {startPage > 2 && <span className="text-muted-foreground">...</span>}
+          {pages[0] > 2 && <span className="text-muted-foreground">...</span>}
         </>
       )}
 
@@ -70,13 +95,12 @@ const Pagination = ({ currentPage, totalPages, onPageChange }: PaginationProps) 
         </Button>
       ))}
 
-      {endPage < totalPages && (
+      {showEnd && (
         <>
-          {endPage < totalPages - 1 && <span className="text-muted-foreground">...</span>}
-          <Button
-            variant="secondary"
-            onClick={() => onPageChange(totalPages)}
-          >
+          {pages[pages.length - 1] < totalPages - 1 && (
+            <span className="text-muted-foreground">...</span>
+          )}
+          <Button variant="secondary" onClick={() => onPageChange(totalPages)}>
             {totalPages}
           </Button>
         </>
@@ -95,4 +119,3 @@ const Pagination = ({ currentPage, totalPages, onPageChange }: PaginationProps) 
 };
 
 export default Pagination;
-

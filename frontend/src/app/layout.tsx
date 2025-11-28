@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import QueryProvider from "@/providers/QueryProvider";
 import Navigation from "@/components/Navigation";
+import { Toaster } from "sonner";
 import "./index.css";
 
 const geistSans = Geist({
@@ -32,9 +33,9 @@ export default function RootLayout({
         <QueryProvider>
           <Navigation />
           {children}
+          <Toaster position="top-center" richColors />
         </QueryProvider>
       </body>
     </html>
   );
 }
-

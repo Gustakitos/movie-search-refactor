@@ -1,3 +1,4 @@
+import React from "react";
 import { Movie } from "@/types/movie";
 
 interface MovieCardProps {
@@ -6,51 +7,80 @@ interface MovieCardProps {
   onToggleFavorite: (movie: Movie) => void;
 }
 
-// BUG: Not using React.memo for performance
 const MovieCard = ({ movie, isFavorite, onToggleFavorite }: MovieCardProps) => {
+  const [imageError, setImageError] = React.useState(false);
+  const [isUpdating, setIsUpdating] = React.useState(false);
+
+  const handleToggle = async (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (isUpdating) return;
+
+    setIsUpdating(true);
+    try {
+      await onToggleFavorite(movie);
+    } finally {
+      setIsUpdating(false);
+    }
+  };
+
   return (
     <div className="group relative bg-white rounded-lg overflow-hidden hover:mouse-pointer shadow-md hover:shadow-lg transition-all duration-300 hover:-translate-y-1">
-      <div className="relative aspect-[2/3] overflow-hidden">
-        {/* BUG: No error handling for broken images */}
-        {/* BUG: If poster URL is invalid or 404, image fails to load but no fallback */}
-        {/* BUG: Poster might be empty string "", which passes the check but shows broken image */}
-        {movie.poster && movie.poster !== "N/A" ? (
+      <div className="relative aspect-2/3 overflow-hidden">
+        {!imageError && movie.poster && movie.poster !== "N/A" ? (
           <img
             src={movie.poster}
             alt={movie.title}
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-            // BUG: No onError handler for failed image loads
+            onError={() => setImageError(true)}
           />
         ) : (
           <div className="w-full h-full bg-gray-100 flex items-center justify-center">
             <div className="text-center text-gray-500">
-              <svg className="h-12 w-12 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              <svg
+                className="h-12 w-12 mx-auto mb-2"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+                />
               </svg>
               <p className="text-sm">No Image</p>
             </div>
           </div>
         )}
-        
+
         <button
-          onClick={() => onToggleFavorite(movie)}
-          // BUG: No loading state, can be clicked multiple times
-          // BUG: No disabled state during mutation - rapid clicks cause race conditions
-          // BUG: If mutation is in progress, button should be disabled
+          onClick={handleToggle}
+          disabled={isUpdating}
           className={`absolute top-2 right-2 p-2 rounded-full transition-all duration-200 ${
             isFavorite
               ? "bg-red-500 text-white hover:bg-red-600"
               : "bg-white/80 text-gray-600 hover:bg-white hover:text-red-500"
-          }`}
+          } ${isUpdating ? "opacity-50 cursor-not-allowed" : ""}`}
         >
-          <svg 
-            className={`h-4 w-4 ${isFavorite ? "fill-current" : ""}`} 
-            fill="none" 
-            stroke="currentColor" 
-            viewBox="0 0 24 24"
-          >
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
-          </svg>
+          {isUpdating ? (
+            <div className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+          ) : (
+            <svg
+              className={`h-4 w-4 ${isFavorite ? "fill-current" : ""}`}
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
+              />
+            </svg>
+          )}
         </button>
       </div>
 
@@ -59,8 +89,18 @@ const MovieCard = ({ movie, isFavorite, onToggleFavorite }: MovieCardProps) => {
           {movie.title}
         </h3>
         <div className="flex items-center gap-2 text-sm text-gray-500">
-          <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          <svg
+            className="h-4 w-4"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+            />
           </svg>
           <span>{movie.year}</span>
         </div>
@@ -71,5 +111,4 @@ const MovieCard = ({ movie, isFavorite, onToggleFavorite }: MovieCardProps) => {
   );
 };
 
-export default MovieCard;
-
+export default React.memo(MovieCard);
