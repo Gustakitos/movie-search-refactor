@@ -1,0 +1,9 @@
+node_modules
+dist
+tmp
+.next
+.env.local
+.cache
+.nx
+.DS_Store
+.vscode
