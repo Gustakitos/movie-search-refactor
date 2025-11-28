@@ -1,0 +1,36 @@
+{
+	"info": {
+		"_postman_id": "ea37469e-e48d-4685-8ab1-8eddeff1467b",
+		"name": "Movie search app",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "544409"
+	},
+	"item": [
+		{
+			"name": "Search",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:3005/movies/search?query=\"Batman\"",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "3005",
+					"path": [
+						"movies",
+						"search"
+					],
+					"query": [
+						{
+							"key": "query",
+							"value": "\"Batman\""
+						}
+					]
+				}
+			},
+			"response": []
+		}
+	]
+}
